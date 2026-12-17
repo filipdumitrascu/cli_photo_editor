@@ -1,4 +1,4 @@
-/* Copyright 2023 < 323CA Dumitrascu Filip Teodor > */
+/* Copyright 2023 Dumitrascu Filip Teodor */
 #ifndef HELPERS_H_
 #define HELPERS_H_
 

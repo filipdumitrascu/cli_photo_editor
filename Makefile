@@ -1,4 +1,4 @@
-# Copyright 2023 < 323CA Dumitrascu Filip Teodor >
+# Copyright 2023 Dumitrascu Filip Teodor
 
 # compiler setup
 CC=gcc
@@ -13,4 +13,4 @@ build:
 clean:
 	rm -f $(TARGETS)
 
-.PHONY: pack clean
+.PHONY: clean
