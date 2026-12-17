@@ -10,9 +10,6 @@ TARGETS=image_editor
 build:
 	$(CC) $(CFLAGS) *.c -o $(TARGETS) -lm
 
-pack:
-	zip -FSr 323CA_DumitrascuFilipTeodor_Tema3.zip README Makefile *.c *.h
-
 clean:
 	rm -f $(TARGETS)
 

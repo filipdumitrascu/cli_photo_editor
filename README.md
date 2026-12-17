@@ -1,34 +1,48 @@
-# CLI Photo Editor
+# cli_photo_editor
 
-The project aims to implement an CLI image editor for gray and color images
+A command-line image editor in C for grayscale and color images in the Netpbm formats
+(PGM and PPM, both ASCII and binary). It supports selections, cropping, rotation,
+convolution filters, histograms and histogram equalization, with manual memory
+management that runs leak-free under Valgrind.
 
-#### Contributor: Dumitrascu Filip-Teodor
+## Build and run
 
-## Content 
-1. [Main program](#image_editorc)
-2. [Utils](#utils)
-3. [Helpers](#helpers)
-4. [Functions](#functions)
+```bash
+make build
+./image_editor
+```
 
-## image_editor.c
-Contains the main of the program that executes a repetitive structure based on multiple queries checked by strcmp function. This determines which operation to be performed on the image and calls the specific function
+Commands are read from standard input, one per line.
 
-## utils
-Memory allocation, freeing functions and its resizing are performed for a matrix. Also there are functions to parse the parameters read from the keyboard to check whether the command is valid or not. The data type "format" is defined and contains all necessary information about the loaded image, including the dynamically allocated pixel arrays where the pixels are stored. Among the macros, DIE is called at each memory allocation for defensive programming.
+## Commands
 
-## helpers
-The implementation of some helper functions for performing main operations on the image can be found in this file. A more complicated solution is used for the realization of 'rotate'. Thus, right, down, and left are based on the same principle: the allocation of a temporary matrix with the rotated values and the assignment to this matrix or just the values back into the image. The tricky part was finding a general formula for a simultaneous iteration through matrices to assign the values to the right place so that the program does not go out of the allocated memory.
+| Command | Effect |
+|---|---|
+| `LOAD <file>` | load a PGM (`P2`/`P5`) or PPM (`P3`/`P6`) image |
+| `SELECT <x1> <y1> <x2> <y2>` | select a rectangular region |
+| `SELECT ALL` | select the whole image |
+| `CROP` | crop the image to the current selection |
+| `ROTATE <angle>` | rotate the whole image, or a square selection, by ±90, ±180, ±270 or ±360 degrees |
+| `APPLY <filter>` | apply `EDGE`, `SHARPEN`, `BLUR` or `GAUSSIAN_BLUR` to the selection (color images) |
+| `HISTOGRAM <stars> <bins>` | print the histogram of a grayscale image |
+| `EQUALIZE` | equalize a grayscale image |
+| `SAVE <file> [ascii]` | save the image, in binary by default or in ASCII |
+| `EXIT` | free all memory and exit |
 
-## functions
-For each operation the function handles all the read cases to validate the command and calls helper functions to solve them. Thus, the functions are:
+## Example
 
-- LOAD - Loads the image from the given file into memory.
-- HISTOGRAM - Make a histogram of the image using stars and bins
-- EQUALIZE - Equalizes black and white images
-- SELECT ALL - Selects the entire image
-- SELECT - Selects a portion of the image between the given parameters
-- CROP - Cuts the selection, keeping the new image smaller.
-- ROTATE - Rotates the selection by the given angle
-- APPLY - Applies one of the filters to the selection
-- SAVE - Saves the image to a file
-- EXIT - Clears the memory for the loaded image and exits the program
+```
+LOAD photo.ppm
+SELECT 10 10 50 40
+APPLY SHARPEN
+SELECT ALL
+ROTATE 90
+SAVE edited.ppm
+EXIT
+```
+
+## Implementation notes
+
+- Filters are 3x3 convolution kernels applied only inside the selection, with values clamped to [0, 255].
+- Rotations use a temporary matrix and one general index formula for 90, 180 and 270 degrees.
+- Every allocation is checked with a `DIE` macro, for defensive programming.
